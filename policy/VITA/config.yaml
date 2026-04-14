@@ -1,0 +1,129 @@
+# VITA-LeWM Configuration for RoboTwin
+# Compatible with both "vita" (baseline) and "vita_lewm" (with SIGReg) policies
+
+seed: 42
+device: cuda:0
+task_config: demo_clean
+resume_checkpoint: null
+
+# Task (RoboTwin bimanual)
+task:
+  name: null
+  image_keys:
+    - observation.cam_high
+    - observation.cam_left_wrist
+    - observation.cam_right_wrist
+  state_key: observation.state
+  action_key: action
+  state_dim: 14
+  action_dim: 14
+  fps: 10
+
+# Image preprocessing
+resize_shape: [224, 224]
+crop_shape: [224, 224]
+
+# Policy
+policy:
+  name: vita_lewm  # "vita" for baseline, "vita_lewm" for LeWM enhanced
+  runner: policy_trainer
+  action_horizon: 8
+  pred_horizon: 16
+  obs_horizon: 1
+
+  observer:
+    name: resnet18
+    tokenize: false
+
+  vita:
+    decode_flow_latents: true
+    consistency_weight: 1.0
+    enc_contrastive_weight: 0.0
+    flow_contrastive_weight: 0.0
+    latent_dim: 512
+
+  flow_matcher:
+    name: exact
+    sigma: 0.0
+    num_sampling_steps: 6
+
+  flow_net:
+    name: simple
+    hidden_dim: 512
+    num_layers: 4
+    mlp_ratio: 4
+    dropout: 0.0
+
+  obs_ae:
+    recon_weight: 0.0
+    hidden_dim: 512
+    num_layers: 1
+
+  action_ae:
+    kl_weight: 0.0
+    use_variational: false
+    enc_recon_weight: 0.5
+    flow_recon_weight: 0.5
+    recon_loss_type: l1
+    freeze_encoder: false
+    freeze_decoder: false
+    net:
+      encoder_type: cnn
+      decoder_type: simple
+      enc_hidden_dim: 512
+      dec_hidden_dim: 512
+      latent_dim: ${policy.vita.latent_dim}
+      num_heads: 8
+      mlp_ratio: 4
+      dropout: 0.0
+      num_layers: 4
+
+  # LeWM enhancements (only used when policy.name = vita_lewm)
+  lewm:
+    use_sigreg: false
+    sigreg_obs_weight: 0.1
+    sigreg_act_weight: 0.1
+    sigreg_knots: 17
+    sigreg_num_proj: 1024
+    use_lewm_vit: false
+    vit_model_name: WinKawaks/vit-small-patch16-224
+    lewm_checkpoint: null
+    frozen_blocks: 9  # freeze first 9 of 12 blocks, fine-tune last 3
+    use_ar_predictor: false
+    ar_predictor:
+      depth: 2
+      heads: 4
+      mlp_dim: 1024
+      hidden_dim: 384
+      wm_pred_weight: 0.1
+
+# Training
+train:
+  steps: 100000
+  batch_size: 128
+  num_workers: 16
+  lr: 1e-4
+  lr_backbone: 1e-5
+  weight_decay: 1e-6
+  warmup_steps: 500
+  grad_clip_norm: 1.0
+  log_freq: 100
+  save_freq: 5000
+  use_ema: true
+  ema_power: 0.75
+
+# Data
+data:
+  expert_data_num: 50
+  processed_root: processed_data
+
+# Optimizer
+optimizer_lr: 1e-4
+optimizer_lr_backbone: 1e-5
+optimizer_betas: [0.95, 0.999]
+optimizer_eps: 1e-8
+optimizer_weight_decay: 1e-6
+scheduler_name: cosine
+scheduler_warmup_steps: 500
+use_ema: true
+ema_power: 0.75

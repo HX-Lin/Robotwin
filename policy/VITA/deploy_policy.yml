@@ -1,0 +1,9 @@
+# RoboTwin evaluation config for VITA / VITA-LeWM
+policy_name: VITA
+task_name: null
+task_config: null
+ckpt_setting: null
+seed: 0
+instruction_type: unseen
+checkpoint_path: null
+device: cuda:0

@@ -1,0 +1,41 @@
+[project]
+name = "vita-lewm"
+version = "0.1.0"
+description = "VITA-LeWM: Vision-to-Action Flow Matching with LeWM World Model for RoboTwin"
+requires-python = ">=3.10,<3.11"
+dependencies = [
+    # PyTorch (CUDA 12.x)
+    "torch>=2.1.0",
+    "torchvision>=0.16.0",
+
+    # ViT encoder
+    "transformers>=4.36.0",
+
+    # Training utilities
+    "diffusers>=0.30.0",
+    "einops>=0.8.0",
+    "timm>=1.0.0",
+
+    # Data & config
+    "h5py>=3.10.0",
+    "opencv-python-headless>=4.8.0",
+    "pyyaml>=6.0",
+    "numpy<2.0",
+
+    # Logging
+    "wandb>=0.15.0",
+
+    # Misc
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = [
+    "matplotlib",
+    "ipython",
+    "pytest",
+]
+
+[tool.uv]
+# Prefer PyTorch CUDA wheels
+extra-index-url = ["https://download.pytorch.org/whl/cu121"]
